@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flappy Bird – Free Online Game with Speed, Difficulty and Bird Skins</title>
+<meta name="description" content="Play a free Flappy Bird style game in your browser. Tap or press Space to flap through the pipes, then customise the speed, difficulty, bird skin and sound. No download needed.">
+<meta name="theme-color" content="#6ec6f0">
+<meta name="robots" content="index, follow">
+<!-- Replace HTTPS:// with the real address of this page, for example https://yourname.github.io/flappy/ -->
+<link rel="canonical" href="https://HTTPS:///">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flappy Bird – Free Online Game">
+<meta property="og:description" content="Tap to flap through the pipes. Choose your speed, difficulty and bird skin.">
+<meta property="og:url" content="https://HTTPS:///">
+<!-- Optional: add a 1200x630 screenshot and uncomment the next two lines
+<meta property="og:image" content="https://HTTPS:///preview.png">
+<meta name="twitter:card" content="summary_large_image"> -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Flappy Bird","description":"A free browser game where you flap a bird through gaps in pipes. Customise speed, difficulty and bird skin.","genre":"Arcade","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#dff3fb;--fg:#1d3a4a;--card:#ffffffcc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10202b;--fg:#e6f3fa;--card:#1b3140cc;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10202b;--fg:#e6f3fa;--card:#1b3140cc;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#wrap{position:relative;height:min(82vh,720px);aspect-ratio:2/3;max-width:96vw}
+canvas{width:100%;height:100%;border-radius:16px;display:block;box-shadow:0 8px 30px #0004}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+#msg div{background:var(--card);padding:14px 22px;border-radius:14px;backdrop-filter:blur(4px)}
+#msg h1{margin:0 0 6px;font-size:1.6rem}
+#msg p{margin:0;opacity:.85}
+small{opacity:.7}
+#gear{position:absolute;top:10px;right:10px;z-index:5;width:40px;height:40px;border:0;border-radius:50%;background:var(--card);font-size:20px;cursor:pointer;backdrop-filter:blur(4px)}
+#panel{position:absolute;inset:0;z-index:6;background:var(--card);backdrop-filter:blur(8px);border-radius:16px;padding:18px 20px;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+#panel[hidden]{display:none}
+#panel h2{margin:0;font-size:1.3rem}
+#panel h3{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#panel button{font:inherit;color:var(--fg);background:transparent;border:2px solid #8888;border-radius:10px;padding:8px 14px;cursor:pointer}
+#panel button.on{border-color:#2e9bd6;background:#2e9bd633;font-weight:600}
+#panel button.sw{width:40px;height:40px;padding:0;border-radius:50%}
+#panel button.sw.on{box-shadow:0 0 0 3px #2e9bd6}
+#panel #done{margin-top:auto;background:#2e9bd6;color:#fff;border-color:#2e9bd6;font-weight:600}
+</style>
+</head>
+<body>
+<noscript><p style="max-width:420px;text-align:center">Flappy Bird is a free browser game. Please enable JavaScript to play: tap, click or press Space to flap through the pipes.</p></noscript>
+<div id="wrap"><canvas id="c" width="400" height="600"></canvas>
+<button id="gear" aria-label="Settings">⚙️</button>
+<div id="panel" hidden>
+<h2>Settings</h2>
+<div><h3>Speed</h3><div class="row"><button data-k="speed" data-v="slow">Slow</button><button data-k="speed" data-v="normal">Normal</button><button data-k="speed" data-v="fast">Fast</button></div></div>
+<div><h3>Difficulty</h3><div class="row"><button data-k="diff" data-v="easy">Easy</button><button data-k="diff" data-v="normal">Normal</button><button data-k="diff" data-v="hard">Hard</button></div></div>
+<div><h3>Bird skin</h3><div class="row"><button class="sw" data-k="skin" data-v="yellow" style="background:#ffd23f" aria-label="Yellow"></button><button class="sw" data-k="skin" data-v="red" style="background:#ef5350" aria-label="Red"></button><button class="sw" data-k="skin" data-v="blue" style="background:#42a5f5" aria-label="Blue"></button><button class="sw" data-k="skin" data-v="pink" style="background:#f48fb1" aria-label="Pink"></button><button class="sw" data-k="skin" data-v="green" style="background:#81c784" aria-label="Green"></button></div></div>
+<div><h3>Sound</h3><div class="row"><button data-k="sound" data-v="true">On</button><button data-k="sound" data-v="false">Off</button></div></div>
+<button id="done">Done</button>
+</div>
+<div id="msg"><div><h1>Flappy Bird</h1><p>Tap, click or press Space to flap</p></div></div></div>
+<small>Best: <span id="best">0</span></small>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=400,H=600,msg=document.getElementById('msg');
+let best=0;try{best=+localStorage.getItem('flappyBest')||0}catch(e){}
+document.getElementById('best').textContent=best;
+const G=0.45,FLAP=-7.4,PW=60,GROUND=70;let GAP=150,SPD=2.4,paused=false;
+let bird,pipes,score,state,frame,t0;
+function reset(){bird={x:100,y:H/2-GROUND/2,v:0,r:14};pipes=[];score=0;frame=0;state='ready'}
+function flap(){
+  if(paused)return;
+  if(state==='dead'){if(performance.now()-t0<400)return;reset();showMsg('Flappy Bird','Tap, click or press Space to flap');return}
+  if(state==='ready'){state='play';msg.style.display='none'}
+  bird.v=FLAP;beep(520,.08);
+}
+function showMsg(h,p){msg.style.display='flex';msg.innerHTML='<div><h1>'+h+'</h1><p>'+p+'</p></div>'}
+function die(){
+  state='dead';t0=performance.now();beep(180,.25,'sawtooth');
+  if(score>best){best=score;try{localStorage.setItem('flappyBest',best)}catch(e){}document.getElementById('best').textContent=best}
+  showMsg('Game over','Score '+score+' · Best '+best+'<br>Tap to try again');
+}
+function update(){
+  frame++;
+  if(state==='ready'){bird.y=H/2-GROUND/2+Math.sin(frame/12)*8;return}
+  if(state!=='play'||paused)return;
+  bird.v+=G;bird.y+=bird.v;
+  if(!pipes.length||pipes[pipes.length-1].x<W-230){const top=60+Math.random()*(H-GROUND-GAP-120);pipes.push({x:W,top,passed:false})}
+  for(const p of pipes){
+    p.x-=SPD;
+    if(!p.passed&&p.x+PW<bird.x){p.passed=true;score++;beep(880,.07)}
+    if(bird.x+bird.r>p.x&&bird.x-bird.r<p.x+PW&&(bird.y-bird.r<p.top||bird.y+bird.r>p.top+GAP))die();
+  }
+  pipes=pipes.filter(p=>p.x>-PW);
+  if(bird.y+bird.r>H-GROUND||bird.y-bird.r<0)die();
+}
+function draw(){
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6ec6f0');g.addColorStop(1,'#cdeffd');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#ffffffaa';
+  for(let i=0;i<4;i++){const cx=((i*170-frame*0.4)%(W+120)+W+120)%(W+120)-60,cy=90+i*70;x.beginPath();x.arc(cx,cy,24,0,7);x.arc(cx+26,cy+6,20,0,7);x.arc(cx-24,cy+8,18,0,7);x.fill()}
+  for(const p of pipes){
+    x.fillStyle='#4caf50';x.fillRect(p.x,0,PW,p.top);x.fillRect(p.x,p.top+GAP,PW,H);
+    x.fillStyle='#388e3c';x.fillRect(p.x-4,p.top-22,PW+8,22);x.fillRect(p.x-4,p.top+GAP,PW+8,22);
+  }
+  x.fillStyle='#d9c27a';x.fillRect(0,H-GROUND,W,GROUND);
+  x.fillStyle='#8bc34a';x.fillRect(0,H-GROUND,W,12);
+  x.save();x.translate(bird.x,bird.y);x.rotate(Math.max(-0.5,Math.min(1.2,bird.v/10)));
+  x.fillStyle=SKINS[cfg.skin][0];x.beginPath();x.arc(0,0,bird.r,0,7);x.fill();
+  x.fillStyle=SKINS[cfg.skin][1];x.beginPath();x.ellipse(-4,4,8,5,0,0,7);x.fill();
+  x.fillStyle='#ff7043';x.beginPath();x.moveTo(bird.r-2,-2);x.lineTo(bird.r+9,2);x.lineTo(bird.r-2,6);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(6,-5,5,0,7);x.fill();
+  x.fillStyle='#222';x.beginPath();x.arc(8,-5,2.4,0,7);x.fill();
+  x.restore();
+  x.fillStyle='#fff';x.strokeStyle='#0006';x.lineWidth=5;x.font='bold 48px system-ui,sans-serif';x.textAlign='center';
+  x.strokeText(score,W/2,70);x.fillText(score,W/2,70);
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)flap()}});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
+const SKINS={yellow:['#ffd23f','#f4a300'],red:['#ef5350','#b71c1c'],blue:['#42a5f5','#1565c0'],pink:['#f48fb1','#ad1457'],green:['#81c784','#2e7d32']};
+const SPEEDS={slow:1.9,normal:2.4,fast:3.1},GAPS={easy:185,normal:150,hard:118};
+let cfg={speed:'normal',diff:'normal',skin:'yellow',sound:true};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('flappyCfg')||'{}'))}catch(e){}
+if(!SKINS[cfg.skin])cfg.skin='yellow';
+let ac;
+function beep(f,d,type){if(!cfg.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function applyCfg(){
+  SPD=SPEEDS[cfg.speed]||2.4;GAP=GAPS[cfg.diff]||150;
+  try{localStorage.setItem('flappyCfg',JSON.stringify(cfg))}catch(e){}
+  document.querySelectorAll('#panel [data-k]').forEach(b=>b.classList.toggle('on',String(cfg[b.dataset.k])===b.dataset.v));
+}
+const panel=document.getElementById('panel');
+document.getElementById('gear').addEventListener('click',e=>{e.currentTarget.blur();paused=true;panel.hidden=false});
+panel.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;b.blur();
+  if(b.id==='done'){panel.hidden=true;paused=false;reset();showMsg('Flappy Bird','Tap, click or press Space to flap');return}
+  if(b.dataset.k){cfg[b.dataset.k]=b.dataset.k==='sound'?b.dataset.v==='true':b.dataset.v;applyCfg();if(b.dataset.k==='sound')beep(660,.1)}
+});
+applyCfg();
+reset();loop();
+</script>
+</body>
+</html>
